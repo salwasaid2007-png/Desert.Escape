@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Runner Analog</title>
+
+<style>
+body{margin:0;overflow:hidden;background:#f4c27a;font-family:Arial;}
+#game{position:relative;width:100vw;height:100vh;}
+
+#player{
+position:absolute;
+bottom:60px;
+left:120px;
+width:60px;height:60px;
+background:#4fc3f7;
+border-radius:12px;
+}
+
+#enemy{
+position:absolute;
+bottom:60px;
+left:-500px;
+width:60px;height:60px;
+background:#ff5252;
+border-radius:50%;
+}
+
+.obstacle{
+position:absolute;
+bottom:50px;
+width:40px;height:40px;
+background:#5d4037;
+}
+
+/* analog */
+#base{
+position:absolute;
+bottom:30px;
+left:30px;
+width:130px;height:130px;
+background:rgba(0,0,0,.2);
+border-radius:50%;
+touch-action:none;
+}
+
+#stick{
+position:absolute;
+left:35px;top:35px;
+width:60px;height:60px;
+background:rgba(0,0,0,.5);
+border-radius:50%;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+<div id="player"></div>
+<div id="enemy"></div>
+
+<div id="base">
+<div id="stick"></div>
+</div>
+</div>
+
+<script>
+const player=document.getElementById("player");
+const enemy=document.getElementById("enemy");
+const game=document.getElementById("game");
+const stick=document.getElementById("stick");
+const base=document.getElementById("base");
+
+let playerX=120;
+let enemyX=-500;
+let moveX=0;
+let speed=3;
+let obstacles=[];
+
+/* analog */
+base.addEventListener("touchmove",(e)=>{
+const rect=base.getBoundingClientRect();
+const t=e.touches[0];
+let x=t.clientX-rect.left-65;
+x=Math.max(-40,Math.min(40,x));
+stick.style.left=(35+x)+"px";
+moveX=x/6;
+});
+
+base.addEventListener("touchend",()=>{
+stick.style.left="35px";
+moveX=0;
+});
+
+/* jump tap */
+document.addEventListener("click",jump);
+function jump(){
+player.style.bottom="150px";
+setTimeout(()=>player.style.bottom="60px",400);
+}
+
+/* obstacles */
+setInterval(()=>{
+const o=document.createElement("div");
+o.className="obstacle";
+o.style.left="100vw";
+game.appendChild(o);
+obstacles.push(o);
+},2500);
+
+/* loop */
+setInterval(()=>{
+
+playerX+=moveX+speed;
+player.style.left=playerX+"px";
+
+/* enemy */
+enemyX+=2+(playerX/3000);
+enemy.style.left=enemyX+"px";
+
+/* obstacles move */
+obstacles.forEach((o,i)=>{
+let x=o.offsetLeft-6;
+o.style.left=x+"px";
+
+if(x<playerX+60 && x>playerX-20 && player.style.bottom==="60px"){
+gameOver();
+}
+
+if(x<-50){o.remove();obstacles.splice(i,1);}
+});
+
+/* lose */
+if(enemyX+50>=playerX){
+gameOver();
+}
+
+},30);
+
+function gameOver(){
+alert("العجوز مسكتك 😱");
+location.reload();
+}
+</script>
+
+</body>
+</html>
